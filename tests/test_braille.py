@@ -78,6 +78,31 @@ class TestBrailleAndTUI(unittest.TestCase):
         self.assertIn("Live Stream", simple)
         self.assertIn("203.0.113.•••", simple)
 
+    def test_dashboard_responsive_resize_bounds(self) -> None:
+        res = TestResult(
+            timestamp="2026-12-08T15:00:00",
+            mode="standard",
+            streams=6,
+            meta=ServerMeta(provider="Cloudflare", isp="DemoFiber", asn="AS64512", ip="203.0.113.99", city="Frankfurt", country="DE", colo="FRA", colo_city="Frankfurt"),
+            idle_latency=compute_latency_stats([14.2, 15.0, 16.1]),
+            download_mbps=482.6,
+            download_peak_mbps=512.0,
+            upload_mbps=94.2,
+            upload_peak_mbps=105.0,
+            grade="A",
+            download_series=[120, 280, 440, 482, 512, 490],
+            upload_series=[45, 82, 95, 94],
+        )
+        cfg = TestConfig(mode="standard", theme="ryoku", show_ip=False)
+        for cols, rows in ((44, 14), (60, 20), (80, 24), (120, 38), (160, 48)):
+            frame = render_dashboard(res, cfg, phase="done", cols=cols, rows=rows, clear_screen=True)
+            self.assertIn("\x1b[2J", frame)
+            clean = frame.replace("\x1b[?2026h", "").replace("\x1b[?2026l", "").replace("\x1b[2J", "").replace("\x1b[H", "").replace("\x1b[J", "").replace("\x1b[K", "")
+            vlines = clean.split("\n")
+            self.assertLessEqual(len(vlines), rows, f"overflowed rows={rows}")
+            for ln in vlines:
+                self.assertLessEqual(display_width(ln), cols, f"overflowed cols={cols}")
+
 
 if __name__ == "__main__":
     unittest.main()

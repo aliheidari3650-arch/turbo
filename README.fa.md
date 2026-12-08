@@ -46,9 +46,9 @@ curl -fsSL https://raw.githubusercontent.com/aliheidari3650-arch/turbo/main/inst
 
 <div dir="rtl">
 
-### دانلود مستقیم بسته از GitHub Releases (`v1.2.0`)
-- **فدورا / RHEL (`.rpm`):** [`turbo-1.2.0-1.noarch.rpm`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.0/turbo-1.2.0-1.noarch.rpm)
-- **دبیان / اوبونتو (`.deb`):** [`turbo_1.2.0-1_all.deb`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.0/turbo_1.2.0-1_all.deb)
+### دانلود مستقیم بسته از GitHub Releases (`v1.2.1`)
+- **فدورا / RHEL (`.rpm`):** [`turbo-1.2.1-1.noarch.rpm`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.1/turbo-1.2.1-1.noarch.rpm)
+- **دبیان / اوبونتو (`.deb`):** [`turbo_1.2.1-1_all.deb`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.1/turbo_1.2.1-1_all.deb)
 
 ## ویژگی‌ها
 - **اپلیکیشن دسکتاپ گرافیکی (`TURBO Speedtest`):** دارای آیکون و میانبر منوی دسکتاپ (`turbo-gui` یا `turbo --gui`) با گیج‌های انیمیشنی سرعت دانلود/آپلود، نمودار زنده خطی و تاریخچه مشترک.

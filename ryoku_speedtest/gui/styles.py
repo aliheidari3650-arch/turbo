@@ -171,6 +171,14 @@ def build_css(theme_name: str = "ryoku") -> str:
         background-color: {t.pill_bg};
     }}
 
+    flowbox,
+    flowboxchild {{
+        background: transparent;
+        border: none;
+        outline: none;
+        padding: 0;
+    }}
+
     .turbo-foot-key {{
         color: {t.fg_hi};
         font-weight: 700;

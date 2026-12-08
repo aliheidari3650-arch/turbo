@@ -74,7 +74,7 @@ class TurboWindow(Adw.ApplicationWindow):
         self._css_provider = Gtk.CssProvider()
 
         self.set_default_size(900, 620)
-        self.set_size_request(720, 520)
+        self.set_size_request(460, 380)
         self.add_css_class("turbo-window")
 
         display = Gdk.Display.get_default()
@@ -110,6 +110,17 @@ class TurboWindow(Adw.ApplicationWindow):
         btn.connect("clicked", handler)
         return btn, t_lbl
 
+    def _make_wrap_box(self, col_spacing: int, row_spacing: int = 4) -> Gtk.FlowBox:
+        fb = Gtk.FlowBox()
+        fb.set_selection_mode(Gtk.SelectionMode.NONE)
+        fb.set_homogeneous(False)
+        fb.set_min_children_per_line(1)
+        fb.set_max_children_per_line(8)
+        fb.set_column_spacing(col_spacing)
+        fb.set_row_spacing(row_spacing)
+        fb.set_can_focus(False)
+        return fb
+
     def _build_ui(self) -> None:
         toolbar = Adw.ToolbarView()
 
@@ -132,11 +143,11 @@ class TurboWindow(Adw.ApplicationWindow):
         self.set_content(toolbar)
 
     def _build_dashboard_page(self) -> Gtk.Widget:
-        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         root.set_margin_top(2)
-        root.set_margin_bottom(18)
-        root.set_margin_start(32)
-        root.set_margin_end(32)
+        root.set_margin_bottom(16)
+        root.set_margin_start(24)
+        root.set_margin_end(24)
 
         # 1. Terminal-identical top title line
         hdr_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -154,6 +165,7 @@ class TurboWindow(Adw.ApplicationWindow):
         self._meta_lbl.add_css_class("turbo-subtitle")
         self._meta_lbl.set_hexpand(True)
         self._meta_lbl.set_halign(Gtk.Align.START)
+        self._meta_lbl.set_ellipsize(3)  # PANGO_ELLIPSIZE_END
 
         self._status_lbl = Gtk.Label(label="● READY")
         self._status_lbl.add_css_class("turbo-status")
@@ -168,7 +180,7 @@ class TurboWindow(Adw.ApplicationWindow):
         root.append(self._progress_bar)
 
         # 3. Frameless 2-column Hero Readout
-        hero_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=28)
+        hero_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
         hero_row.set_homogeneous(True)
         hero_row.set_margin_top(4)
         hero_row.set_margin_bottom(2)
@@ -179,10 +191,10 @@ class TurboWindow(Adw.ApplicationWindow):
         hero_row.append(self._ul_gauge)
         root.append(hero_row)
 
-        # 4. Hairline + Latency Row + Bare Readiness Row + Hairline
+        # 4. Hairline + Latency Row + Bare Readiness Row + Hairline (wrappable on narrow windows)
         root.append(_make_hairline())
 
-        metrics_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=24)
+        metrics_row = self._make_wrap_box(col_spacing=18, row_spacing=4)
         self._metric_labels: dict[str, Gtk.Label] = {}
         for key in ("PING", "JITTER", "LOSS", "BLOAT", "GRADE"):
             cell = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -196,7 +208,7 @@ class TurboWindow(Adw.ApplicationWindow):
             metrics_row.append(cell)
         root.append(metrics_row)
 
-        ready_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
+        ready_row = self._make_wrap_box(col_spacing=16, row_spacing=4)
         self._badge_labels: dict[str, Gtk.Label] = {}
         for lbl_name in ("4K Stream", "Live Stream", "Gaming", "Video Calls"):
             b = Gtk.Label(label=f"· {lbl_name}")
@@ -248,9 +260,9 @@ class TurboWindow(Adw.ApplicationWindow):
             grid.attach(row_box, col, row, 1, 1)
         root.append(grid)
 
-        # 7. Quiet Clickable Terminal-Style Footer
-        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-        footer.set_margin_top(6)
+        # 7. Quiet Clickable Terminal-Style Footer (wraps smoothly on narrow windows)
+        footer = self._make_wrap_box(col_spacing=10, row_spacing=2)
+        footer.set_margin_top(4)
 
         run_btn, self._run_foot_lbl = self._make_footer_item("r", "stop", self._on_run_clicked)
         mode_btn, self._mode_foot_lbl = self._make_footer_item(
@@ -274,9 +286,9 @@ class TurboWindow(Adw.ApplicationWindow):
     def _build_history_page(self) -> Gtk.Widget:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.set_margin_top(2)
-        box.set_margin_bottom(18)
-        box.set_margin_start(32)
-        box.set_margin_end(32)
+        box.set_margin_bottom(16)
+        box.set_margin_start(24)
+        box.set_margin_end(24)
 
         box.append(_make_section_header("HISTORY"))
 
@@ -286,7 +298,7 @@ class TurboWindow(Adw.ApplicationWindow):
         scroller.set_child(self._hist_list)
         box.append(scroller)
 
-        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        footer = self._make_wrap_box(col_spacing=12, row_spacing=2)
         close_btn, _ = self._make_footer_item("h", "close", lambda _b: self._switch_page("dashboard"))
         run_btn, _ = self._make_footer_item("r", "run", self._on_run_clicked)
         quit_btn, _ = self._make_footer_item("q", "quit", lambda _b: self.close())

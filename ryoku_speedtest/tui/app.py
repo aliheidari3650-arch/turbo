@@ -1,4 +1,4 @@
-"""Interactive raw-mode TUI controller with live resize and keyboard hotkeys."""
+"""Interactive raw-mode TUI controller with live resize polling and keyboard hotkeys."""
 
 from __future__ import annotations
 
@@ -17,6 +17,15 @@ from ..models import MODE_ORDER, TestConfig, TestResult
 from ..storage import append_history, compute_deltas, export_result, load_history
 from .renderer import render_dashboard
 from .theme import THEME_ORDER
+
+
+def _get_term_size() -> tuple[int, int]:
+    try:
+        ts = os.get_terminal_size(sys.stdout.fileno())
+        return ts.columns, ts.lines
+    except OSError:
+        ts = shutil.get_terminal_size((100, 34))
+        return ts.columns, ts.lines
 
 
 def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig) -> int:
@@ -39,6 +48,7 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
         "toast": "",
         "error": "",
         "dirty": True,
+        "resized": True,
         "running": False,
     }
 
@@ -49,6 +59,7 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
     def on_sigwinch(_signum, _frame) -> None:
         with state_lock:
             state["dirty"] = True
+            state["resized"] = True
 
     old_winch = signal.signal(signal.SIGWINCH, on_sigwinch)
 
@@ -108,32 +119,38 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
 
     fd = sys.stdin.fileno()
     old_tty = termios.tcgetattr(fd)
-    # Enter alternate screen, hide cursor, clear screen
     sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
     sys.stdout.flush()
 
+    last_size = (0, 0)
     try:
         tty.setcbreak(fd)
         start_run()
 
         while not quit_event.is_set():
+            cur_size = _get_term_size()
             with state_lock:
+                if cur_size != last_size:
+                    state["dirty"] = True
+                    state["resized"] = True
+                    last_size = cur_size
                 should_draw = state["dirty"]
                 if should_draw:
-                    term = shutil.get_terminal_size((100, 34))
                     frame = render_dashboard(
                         result=state["result"],
                         config=config,
                         phase=state["phase"],
-                        cols=term.columns,
-                        rows=term.lines,
+                        cols=cur_size[0],
+                        rows=cur_size[1],
                         history=state["history"],
                         deltas=state["deltas"],
                         show_history_modal=state["show_history"],
                         toast_msg=state["toast"],
                         error_msg=state["error"],
+                        clear_screen=state["resized"],
                     )
                     state["dirty"] = False
+                    state["resized"] = False
                 else:
                     frame = ""
 
@@ -141,11 +158,17 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
                 sys.stdout.write(frame)
                 sys.stdout.flush()
 
-            ready, _, _ = select.select([fd], [], [], 0.08)
+            try:
+                ready, _, _ = select.select([fd], [], [], 0.05)
+            except InterruptedError:
+                continue
             if not ready:
                 continue
 
-            raw = os.read(fd, 8)
+            try:
+                raw = os.read(fd, 8)
+            except InterruptedError:
+                continue
             if not raw:
                 continue
             ch = raw.decode("utf-8", errors="ignore").lower()
@@ -157,6 +180,7 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
             elif ch == "r":
                 with state_lock:
                     state["show_history"] = False
+                    state["resized"] = True
                 start_run()
             elif ch == "m":
                 cur_idx = MODE_ORDER.index(config.mode) if config.mode in MODE_ORDER else 1
@@ -176,6 +200,7 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
             elif ch == "h":
                 with state_lock:
                     state["show_history"] = not state["show_history"]
+                    state["resized"] = True
                     state["toast"] = ""
                     state["dirty"] = True
             elif ch == "e":
@@ -186,10 +211,11 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
                 with state_lock:
                     state["toast"] = f"Exported report -> {out}"
                     state["dirty"] = True
-            elif raw == b"\x1b":  # Esc closes history modal
+            elif raw == b"\x1b":
                 with state_lock:
                     if state["show_history"]:
                         state["show_history"] = False
+                        state["resized"] = True
                         state["dirty"] = True
     except KeyboardInterrupt:
         quit_event.set()

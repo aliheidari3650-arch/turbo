@@ -40,16 +40,17 @@ def _draw_segment_char(
     w: float,
     h: float,
     stroke: float,
+    gap_adv: float = 8.0,
 ) -> float:
     """Draw one 7-segment digit, minus, or decimal point; return horizontal advance."""
     if ch == ".":
-        r = max(1.8, stroke * 0.56)
+        r = max(1.6, stroke * 0.56)
         cx = x + r + 1.0
         cy = y + h - r
         cr.new_sub_path()
         cr.arc(cx, cy, r, 0.0, 6.283185307179586)
         cr.fill()
-        return r * 2.0 + 7.0
+        return r * 2.0 + max(3.5, gap_adv * 0.85)
 
     segs = _SEGMENTS.get(ch, ())
     if not segs:
@@ -82,7 +83,7 @@ def _draw_segment_char(
         cr.line_to(sx1, sy1)
         cr.stroke()
 
-    return w + 8.0
+    return w + gap_adv
 
 
 def _draw_arrow_dir(cr, x: float, cy: float, down: bool) -> float:
@@ -142,8 +143,8 @@ class SpeedGauge(Gtk.DrawingArea):
         self.delta_positive: bool = True
         self.active: bool = False
 
-        self.set_content_width(250)
-        self.set_content_height(106)
+        self.set_content_width(140)
+        self.set_content_height(84)
         self.set_hexpand(True)
         self.set_draw_func(self._on_draw)
 
@@ -173,24 +174,33 @@ class SpeedGauge(Gtk.DrawingArea):
     def _on_draw(self, _area, cr, width: int, height: int) -> None:
         t = self.theme
         accent_hex = self._accent_hex()
+        scale = min(1.0, max(0.56, width / 265.0))
+        font_scale = max(0.80, scale)
+
+        cr.save()
+        cr.rectangle(0.0, 0.0, float(width), float(height))
+        cr.clip()
 
         # 1. Header: ↓ DOWNLOAD  or  ↑ UPLOAD
         clean_title = self.title.lstrip("↓↑ ").strip() or self.title
         is_down = "DOWN" in clean_title.upper() or "↓" in self.title
 
         cr.set_source_rgba(*_rgba(accent_hex, 0.96))
-        adv = _draw_arrow_dir(cr, 0.0, 10.5, down=is_down)
+        adv = _draw_arrow_dir(cr, 0.0, 10.5 * font_scale, down=is_down)
 
         cr.select_font_face("monospace", 0, 1)  # bold
-        cr.set_font_size(11.5)
-        cr.move_to(adv + 2.0, 14.5)
+        cr.set_font_size(11.5 * font_scale)
+        cr.move_to(adv + 2.0, 14.5 * font_scale)
         cr.show_text(clean_title)
 
-        # 2. Big 7-segment medium vector digits
-        digit_y = 26.0
-        digit_h = min(46.0, max(34.0, height - 60.0))
+        # 2. Big 7-segment medium vector digits scaled proportionally to width & height
+        digit_y = 24.0 * font_scale + 2.0
+        max_h_by_h = max(24.0, height - digit_y - 24.0)
+        max_w_by_w = max(11.0, (width - 66.0 * font_scale) / 5.4)
+        digit_h = min(46.0 * scale, max_h_by_h, max_w_by_w / 0.52)
         digit_w = digit_h * 0.52
-        stroke = 3.5
+        stroke = max(2.1, 3.5 * (digit_h / 46.0))
+        gap_adv = max(4.0, 8.0 * (digit_h / 46.0))
 
         if self.mbps > 0.0:
             val_str = f"{self.mbps:.1f}"
@@ -201,14 +211,14 @@ class SpeedGauge(Gtk.DrawingArea):
 
         cur_x = 1.0
         for ch in val_str:
-            cur_x += _draw_segment_char(cr, ch, cur_x, digit_y, digit_w, digit_h, stroke)
+            cur_x += _draw_segment_char(cr, ch, cur_x, digit_y, digit_w, digit_h, stroke, gap_adv=gap_adv)
 
         # 3. Unit "Mbps" + vector triangle delta beside lower-right of digits
-        unit_x = cur_x + 4.0
+        unit_x = cur_x + 3.0
         cr.select_font_face("monospace", 0, 1)
-        cr.set_font_size(12.5)
+        cr.set_font_size(12.5 * font_scale)
         cr.set_source_rgba(*_rgba(t.fg_hi, 0.96))
-        mbps_y = digit_y + digit_h - (14.0 if self.delta_text else 3.0)
+        mbps_y = digit_y + digit_h - (14.0 * font_scale if self.delta_text else 3.0)
         cr.move_to(unit_x, mbps_y)
         cr.show_text("Mbps")
 
@@ -220,16 +230,17 @@ class SpeedGauge(Gtk.DrawingArea):
             tri_y = digit_y + digit_h - 3.5
             tri_adv = _draw_delta_triangle(cr, unit_x, tri_y, up=delta_up)
             cr.select_font_face("monospace", 0, 0)
-            cr.set_font_size(11.5)
+            cr.set_font_size(11.5 * font_scale)
             cr.move_to(unit_x + tri_adv, tri_y + 3.5)
             cr.show_text(clean_delta)
 
         # 4. Muted caption line directly below digits
         cr.select_font_face("monospace", 0, 0)
-        cr.set_font_size(11.5)
+        cr.set_font_size(11.5 * font_scale)
         cr.set_source_rgba(*_rgba(t.muted, 0.95))
-        cr.move_to(0.0, digit_y + digit_h + 22.0)
+        cr.move_to(0.0, digit_y + digit_h + 18.0 * font_scale + 2.0)
         cr.show_text(self.subtitle)
+        cr.restore()
 
 
 def _smooth_series(vals: list[float], passes: int = 2) -> list[float]:
@@ -257,8 +268,8 @@ class ThroughputGraph(Gtk.DrawingArea):
         self.ul_series: list[float] = []
         self.peak_hint: float = 100.0
 
-        self.set_content_width(420)
-        self.set_content_height(150)
+        self.set_content_width(200)
+        self.set_content_height(90)
         self.set_hexpand(True)
         self.set_vexpand(True)
         self.set_draw_func(self._on_draw)

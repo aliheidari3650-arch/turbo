@@ -5,7 +5,7 @@ set -euo pipefail
 PKG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$PKG_DIR")"
 PKG_NAME="turbo"
-VERSION="1.2.0"
+VERSION="1.2.1"
 RELEASE="1"
 
 DIST_DIR="$ROOT_DIR/dist"
