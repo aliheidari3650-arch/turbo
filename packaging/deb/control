@@ -1,0 +1,16 @@
+Package: turbo
+Version: 1.0.0-1
+Section: net
+Priority: optional
+Architecture: all
+Maintainer: aliheidari3650-arch <340947497+aliheidari3650-arch@users.noreply.github.com>
+Homepage: https://github.com/aliheidari3650-arch/turbo
+Provides: ryoku-speedtest
+Replaces: ryoku-speedtest
+Depends: python3 (>= 3.10)
+Description: Modern Ryoku-styled terminal network speedtest TUI & CLI
+ Zero-dependency Python 3 terminal speedtest styled for Ghostty / Ryoku Dark:
+  * Frameless 24-bit TrueColor TUI with airy Braille throughput graphs
+  * Multi-stream Cloudflare Speed Test + Custom HTTP / LibreSpeed providers
+  * Real edge RTT ping, Bufferbloat A+ to F grade, and 4K/Live Stream/Gaming checks
+  * Privacy-masked IP dossier, local run history, and JSON/Markdown exports
