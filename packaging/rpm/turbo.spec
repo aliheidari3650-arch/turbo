@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           turbo
-Version:        1.1.0
+Version:        1.2.0
 Release:        1%{?dist}
 Summary:        Modern Ryoku-styled network speedtest desktop app, terminal TUI & CLI
 
@@ -70,6 +70,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor >/dev/null 2>&1 || true
 %{_datadir}/icons/hicolor/scalable/apps/turbo.svg
 
 %changelog
+* Tue Dec 08 2026 aliheidari3650-arch <340947497+aliheidari3650-arch@users.noreply.github.com> - 1.2.0-1
+- Redesign desktop GUI with frameless terminal-matching layout and smoothed Bezier curves
+
 * Tue Dec 08 2026 aliheidari3650-arch <340947497+aliheidari3650-arch@users.noreply.github.com> - 1.1.0-1
 - Add native GTK 4 + libadwaita visual desktop app (turbo-gui), SVG icon, and .desktop launcher
 

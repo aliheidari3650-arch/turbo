@@ -15,8 +15,9 @@ class TestGUI(unittest.TestCase):
     def test_css_themes(self) -> None:
         for theme_name in THEME_ORDER:
             css = build_css(theme_name)
-            self.assertIn(".turbo-card", css)
-            self.assertIn(".turbo-primary-btn", css)
+            self.assertIn(".turbo-window", css)
+            self.assertIn(".turbo-hr", css)
+            self.assertIn(".turbo-foot-btn", css)
             self.assertIn("background-color:", css)
 
     def test_desktop_entry_and_svg(self) -> None:
@@ -44,8 +45,15 @@ class TestGUI(unittest.TestCase):
         if not Gtk.init_check():
             self.skipTest("No graphical display available")
 
-        from ryoku_speedtest.gui.widgets import SpeedGauge, ThroughputGraph
+        from ryoku_speedtest.gui.widgets import (
+            HairlineProgress,
+            SpeedGauge,
+            ThroughputGraph,
+            _smooth_series,
+        )
         from ryoku_speedtest.tui.theme import get_theme
+
+        self.assertEqual(_smooth_series([10.0, 100.0, 10.0], passes=1), [10.0, 55.0, 10.0])
 
         t = get_theme("ryoku")
         g = SpeedGauge("↓ DOWNLOAD", "download", t)
@@ -55,6 +63,10 @@ class TestGUI(unittest.TestCase):
         chart = ThroughputGraph(t)
         chart.update_series([10.0, 200.0, 320.0], [5.0, 120.0, 145.0], 350.0)
         self.assertEqual(len(chart.dl_series), 3)
+
+        bar = HairlineProgress(t)
+        bar.update_progress(0.5, t.download, active=True)
+        self.assertAlmostEqual(bar.fraction, 0.5)
 
 
 if __name__ == "__main__":
