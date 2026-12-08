@@ -22,6 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="TURBO (ryoku-speedtest) — Modern Ryoku-styled terminal network speedtest.",
     )
     p.add_argument("--version", action="version", version=f"turbo {__version__} (ryoku-speedtest)")
+    p.add_argument("--gui", action="store_true", help="Launch native GTK 4 + libadwaita visual desktop app")
     p.add_argument("--simple", action="store_true", help="Print compact one-shot Ryoku dossier instead of interactive TUI")
     p.add_argument("--json", action="store_true", help="Run non-interactively and print JSON output")
     p.add_argument("--history", action="store_true", help="Show saved speedtest history table and exit")
@@ -75,6 +76,18 @@ def main(argv: list[str] | None = None) -> int:
         show_ip=args.show_ip,
         save_history=not args.no_save,
     )
+
+    if args.gui:
+        try:
+            from .gui import launch_gui
+        except Exception as exc:
+            print(
+                f"GTK 4 / libadwaita desktop GUI unavailable ({exc}).\n"
+                "Install python3-gobject + gtk4 + libadwaita (Fedora) or python3-gi + gir1.2-gtk-4.0 + gir1.2-adw-1 (Debian/Ubuntu), or run 'turbo' in terminal.",
+                file=sys.stderr,
+            )
+            return 2
+        return launch_gui(config)
 
     if args.json or args.simple or not sys.stdout.isatty():
         provider = create_provider(config)

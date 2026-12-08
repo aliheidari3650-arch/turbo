@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
 if [ "$1" = "configure" ]; then
-  chmod 0755 /usr/bin/turbo 2>/dev/null || true
+  chmod 0755 /usr/bin/turbo /usr/bin/turbo-gui 2>/dev/null || true
+  update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+  gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
 fi
 exit 0

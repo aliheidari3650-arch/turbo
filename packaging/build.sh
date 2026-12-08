@@ -5,7 +5,7 @@ set -euo pipefail
 PKG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$PKG_DIR")"
 PKG_NAME="turbo"
-VERSION="1.0.0"
+VERSION="1.1.0"
 RELEASE="1"
 
 DIST_DIR="$ROOT_DIR/dist"
@@ -17,6 +17,7 @@ rm -f "$DIST_DIR"/*.rpm "$DIST_DIR"/*.deb "$DIST_DIR/SHA256SUMS"
 
 chmod 0755 \
   "$ROOT_DIR/bin/ryoku-speedtest" \
+  "$ROOT_DIR/bin/turbo-gui" \
   "$PKG_DIR/deb/postinst" \
   "$PKG_DIR/deb/postrm"
 
@@ -27,9 +28,11 @@ RPM_TOP="$BUILD_DIR/rpmbuild"
 mkdir -p "$RPM_TOP"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
 
 TAR_STAGE="$BUILD_DIR/${PKG_NAME}-${VERSION}"
-mkdir -p "$TAR_STAGE/bin"
-cp -a "$ROOT_DIR/bin/ryoku-speedtest" "$TAR_STAGE/bin/"
+mkdir -p "$TAR_STAGE/bin" "$TAR_STAGE/assets" "$TAR_STAGE/packaging/desktop"
+cp -a "$ROOT_DIR/bin/ryoku-speedtest" "$ROOT_DIR/bin/turbo-gui" "$TAR_STAGE/bin/"
 cp -a "$ROOT_DIR/ryoku_speedtest" "$TAR_STAGE/"
+cp -a "$ROOT_DIR/assets/turbo.svg" "$TAR_STAGE/assets/"
+cp -a "$ROOT_DIR/packaging/desktop/turbo.desktop" "$TAR_STAGE/packaging/desktop/"
 cp -a "$ROOT_DIR/LICENSE" "$ROOT_DIR/README.md" "$ROOT_DIR/README.fa.md" "$TAR_STAGE/"
 find "$TAR_STAGE" -type d -name '__pycache__' -exec rm -rf {} +
 
@@ -53,12 +56,18 @@ mkdir -p \
   "$DEB_ROOT/DEBIAN" \
   "$DEB_ROOT/usr/bin" \
   "$DEB_ROOT/usr/lib/ryoku-speedtest" \
-  "$DEB_ROOT/usr/share/doc/turbo"
+  "$DEB_ROOT/usr/share/doc/turbo" \
+  "$DEB_ROOT/usr/share/applications" \
+  "$DEB_ROOT/usr/share/icons/hicolor/scalable/apps"
 
 install -m 0755 "$ROOT_DIR/bin/ryoku-speedtest" "$DEB_ROOT/usr/bin/turbo"
+install -m 0755 "$ROOT_DIR/bin/turbo-gui" "$DEB_ROOT/usr/bin/turbo-gui"
 ln -sf turbo "$DEB_ROOT/usr/bin/ryoku-speedtest"
 cp -a "$ROOT_DIR/ryoku_speedtest" "$DEB_ROOT/usr/lib/ryoku-speedtest/"
 find "$DEB_ROOT/usr/lib/ryoku-speedtest" -type d -name '__pycache__' -exec rm -rf {} +
+
+install -m 0644 "$ROOT_DIR/packaging/desktop/turbo.desktop" "$DEB_ROOT/usr/share/applications/turbo.desktop"
+install -m 0644 "$ROOT_DIR/assets/turbo.svg" "$DEB_ROOT/usr/share/icons/hicolor/scalable/apps/turbo.svg"
 install -m 0644 "$ROOT_DIR/LICENSE" "$DEB_ROOT/usr/share/doc/turbo/LICENSE"
 install -m 0644 "$ROOT_DIR/README.md" "$DEB_ROOT/usr/share/doc/turbo/README.md"
 install -m 0644 "$ROOT_DIR/README.fa.md" "$DEB_ROOT/usr/share/doc/turbo/README.fa.md"

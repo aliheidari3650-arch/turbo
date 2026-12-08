@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TURBO Speedtest
+GenericName=Network Speedtest
+Comment=Modern Ryoku-styled network speedtest (Cloudflare & Custom HTTP)
+Exec=turbo-gui
+Icon=turbo
+Terminal=false
+Categories=Network;Utility;
+Keywords=speedtest;network;internet;ping;bandwidth;ryoku;turbo;
+StartupWMClass=io.github.aliheidari3650.turbo

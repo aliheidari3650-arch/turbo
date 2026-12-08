@@ -2,7 +2,7 @@
 
 # TURBO (`ryoku-speedtest`)
 
-A zero-dependency, **Ryoku-styled** modern network speedtest built for **Ghostty** and any 24-bit TrueColor Linux terminal.
+A modern, **Ryoku-styled** network speedtest — available both as a **native GTK 4 + libadwaita visual desktop app** (`TURBO Speedtest` / `turbo-gui`) and a **frameless 24-bit TrueColor terminal TUI** (`turbo`).
 
 ![TURBO Terminal Speedtest](assets/turbo-preview.png)
 
@@ -25,23 +25,24 @@ sudo apt update && sudo apt install turbo
 curl -fsSL https://raw.githubusercontent.com/aliheidari3650-arch/turbo/main/install.sh | sudo bash
 ```
 
-### Direct Package Download (GitHub Releases)
-- **Fedora / RHEL (`.rpm`):** [`turbo-1.0.0-1.noarch.rpm`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.0.0/turbo-1.0.0-1.noarch.rpm)
-- **Debian / Ubuntu (`.deb`):** [`turbo_1.0.0-1_all.deb`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.0.0/turbo_1.0.0-1_all.deb)
-- **Checksums:** [`SHA256SUMS`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.0.0/SHA256SUMS)
+### Direct Package Download (GitHub Releases `v1.1.0`)
+- **Fedora / RHEL (`.rpm`):** [`turbo-1.1.0-1.noarch.rpm`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.1.0/turbo-1.1.0-1.noarch.rpm)
+- **Debian / Ubuntu (`.deb`):** [`turbo_1.1.0-1_all.deb`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.1.0/turbo_1.1.0-1_all.deb)
+- **Checksums:** [`SHA256SUMS`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.1.0/SHA256SUMS)
 
 ## Features
-- **Frameless Ryoku TUI:** Clean editorial layout (`\x1b[?2026h` synchronized frames), medium-weight speed digits, hairline rules matching `ryoku-fastfetch`, and live themes (`ryoku`, `jade`, `amber`, `ice`).
-- **Airy Braille Waveform:** Real-time 2×4 Unicode Braille chart plotting Download and Upload curves side by side.
+- **Native Visual Desktop App (`TURBO Speedtest`):** Launch from your GNOME/Linux app grid or run `turbo-gui` / `turbo --gui` for animated Cairo arc gauges, live gradient throughput curves, clickable mode/theme/IP controls, and shared run history.
+- **Frameless Ryoku Terminal TUI (`turbo`):** Synchronized rendering (`\x1b[?2026h`) matching **Ryoku Dark** (`#141212` / `#e6dccb` / `#e2342a`), medium-weight speed digits, airy Braille waveform curves, and live themes (`ryoku`, `jade`, `amber`, `ice`).
 - **True Edge Ping & Streaming Checks:** Measures real Cloudflare edge RTT (without Worker delay inflation), jitter, probe loss, **loaded latency / Bufferbloat (`A+` → `F`)**, and workload readiness (**`4K Stream`**, **`Live Stream`**, **`Gaming`**, **`Video Calls`**).
 - **Multi-Provider Engine:** Defaults to **Cloudflare Speed Test** and supports **Custom HTTP / LibreSpeed** endpoints (`--server-url`, `--download-url`, `--upload-url`).
-- **Privacy-First Dossier:** Masks your public IP (`203.0.113.•••` or `2001:0db8:••••:••••`) by default; press **`i`** or pass `--show-ip` to reveal it.
-- **Zero External Dependencies:** Pure Python 3 standard library (`>= 3.10`).
+- **Privacy-First Dossier:** Masks your public IP (`203.0.113.•••` or `2001:0db8:••••:••••`) by default; toggle with **`i`** (or **`IP: Mask`** button in the GUI) or pass `--show-ip`.
 
 ## Usage & CLI Options
 
 ```bash
-turbo                                 # Launch interactive TURBO TUI (alias: ryoku-speedtest)
+turbo-gui                             # Open native GTK 4 visual desktop app (or launch from app menu)
+turbo --gui                           # Launch visual desktop app from CLI
+turbo                                 # Launch interactive terminal TUI (alias: ryoku-speedtest)
 turbo --simple                        # Compact one-shot TURBO dossier output
 turbo --json                          # Machine-readable JSON output
 turbo --history                       # Print recent runs table and sparkline
@@ -54,7 +55,7 @@ turbo --export report.md              # Save JSON or Markdown report
 turbo --server-url https://your-server.example
 ```
 
-## Interactive TUI Hotkeys
+## Interactive Terminal Hotkeys
 | Key | Action |
 | --- | --- |
 | `r` | Re-run speedtest |
@@ -67,7 +68,7 @@ turbo --server-url https://your-server.example
 
 ## Build Packages & Run Tests
 ```bash
-# Run offline unit + mock-server tests
+# Run offline unit, GUI & mock-server tests
 python3 -m unittest discover -s tests -t . -v
 
 # Build .rpm, .deb, and SHA256SUMS into dist/
