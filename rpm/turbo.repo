@@ -1,0 +1,6 @@
+[turbo]
+name=TURBO Speedtest Repository
+baseurl=https://aliheidari3650-arch.github.io/turbo/rpm
+enabled=1
+gpgcheck=0
+repo_gpgcheck=0

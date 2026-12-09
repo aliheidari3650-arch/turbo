@@ -1,0 +1,13 @@
+Origin: TURBO
+Label: TURBO
+Suite: stable
+Codename: turbo
+Date: Wed, 09 Dec 2026 00:31:36 +0000
+Architectures: all
+Description: TURBO Speedtest APT Repository
+MD5Sum:
+ 776c55d19fefbdb49efc30159edd11d6             1145 Packages
+ fdce7005d45b124f370ef4556b14e833              742 Packages.gz
+SHA256:
+ a043872171ea9c2837c04715d74c742acf405fdb0927eb334b06ada8b89b008b             1145 Packages
+ 7b6025b123af00832f039370a55cff6afeeb587275d742713e7455d824905411              742 Packages.gz

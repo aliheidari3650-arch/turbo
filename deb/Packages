@@ -1,0 +1,24 @@
+Package: turbo
+Version: 1.2.2-1
+Section: net
+Priority: optional
+Architecture: all
+Maintainer: aliheidari3650-arch <340947497+aliheidari3650-arch@users.noreply.github.com>
+Homepage: https://github.com/aliheidari3650-arch/turbo
+Provides: ryoku-speedtest
+Replaces: ryoku-speedtest
+Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0, gir1.2-adw-1
+Description: Modern Ryoku-styled network speedtest desktop app, TUI & CLI
+ Zero-dependency Python 3 + GTK 4 desktop & terminal speedtest styled for Ryoku Dark:
+  * Native GTK 4 + libadwaita visual window with animated Cairo arc gauges
+  * Frameless 24-bit TrueColor terminal TUI with airy Braille throughput graphs
+  * Multi-stream Cloudflare Speed Test + Custom HTTP / LibreSpeed providers
+  * Real edge RTT ping, Bufferbloat A+ to F grade, and 4K/Live Stream/Gaming checks
+  * Privacy-masked IP dossier, shared run history, and JSON/Markdown exports
+Installed-Size: 236
+Filename: ./turbo_1.2.2-1_all.deb
+Size: 36396
+MD5sum: 28c1b7032eed9d1eaebb141a4a050a39
+SHA1: 1ce0efb323280bdbceb145f1bfed463d1131f591
+SHA256: fb22b3867a611b778ad96306b7c14382d3a01ee4cc779a4a3612cd8466d20197
+

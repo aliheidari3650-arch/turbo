@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<repomd xmlns="http://linux.duke.edu/metadata/repo" xmlns:rpm="http://linux.duke.edu/metadata/rpm">
+  <revision>1796776296</revision>
+  <data type="primary">
+    <checksum type="sha256">d1afb80ceedb79a1a64305934b87c73a1e8e0f6f1ed18881e9033f9f10b4880b</checksum>
+    <open-checksum type="sha256">4fd83e72b04e3b99e2700e37927f35af6881c09d87f1565a40770716ad4ef7b0</open-checksum>
+    <location href="repodata/primary.xml.gz"/>
+    <timestamp>1796776296</timestamp>
+    <size>1403</size>
+    <open-size>5012</open-size>
+  </data>
+  <data type="filelists">
+    <checksum type="sha256">f811f940b222aee0f0a0258bf1468b8c24162923d8322e0d542027474fc806bf</checksum>
+    <open-checksum type="sha256">ebac5fb52b9cf183e9e743c7497b69bf562823c7c1bf946c7a861a87e57d3335</open-checksum>
+    <location href="repodata/filelists.xml.gz"/>
+    <timestamp>1796776296</timestamp>
+    <size>539</size>
+    <open-size>2569</open-size>
+  </data>
+  <data type="other">
+    <checksum type="sha256">1e8241d06db4ef67887443ef2fe5a6f25b0e7a169a5a6394c4cf54f73b5b54be</checksum>
+    <open-checksum type="sha256">2998a6f5e56e42746c72191b93bc7cfb6e240442d06c0c8f6e33d33554ae5765</open-checksum>
+    <location href="repodata/other.xml.gz"/>
+    <timestamp>1796776296</timestamp>
+    <size>228</size>
+    <open-size>286</open-size>
+  </data>
+</repomd>
