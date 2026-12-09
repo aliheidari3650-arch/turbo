@@ -25,10 +25,10 @@ sudo apt update && sudo apt install turbo
 curl -fsSL https://raw.githubusercontent.com/aliheidari3650-arch/turbo/main/install.sh | sudo bash
 ```
 
-### Direct Package Download (GitHub Releases `v1.2.1`)
-- **Fedora / RHEL (`.rpm`):** [`turbo-1.2.1-1.noarch.rpm`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.1/turbo-1.2.1-1.noarch.rpm)
-- **Debian / Ubuntu (`.deb`):** [`turbo_1.2.1-1_all.deb`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.1/turbo_1.2.1-1_all.deb)
-- **Checksums:** [`SHA256SUMS`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.1/SHA256SUMS)
+### Direct Package Download (GitHub Releases `v1.2.2`)
+- **Fedora / RHEL (`.rpm`):** [`turbo-1.2.2-1.noarch.rpm`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.2/turbo-1.2.2-1.noarch.rpm)
+- **Debian / Ubuntu (`.deb`):** [`turbo_1.2.2-1_all.deb`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.2/turbo_1.2.2-1_all.deb)
+- **Checksums:** [`SHA256SUMS`](https://github.com/aliheidari3650-arch/turbo/releases/download/v1.2.2/SHA256SUMS)
 
 ## Features
 - **Native Visual Desktop App (`TURBO Speedtest`):** Launch from your GNOME/Linux app grid or run `turbo-gui` / `turbo --gui` for animated Cairo arc gauges, live gradient throughput curves, clickable mode/theme/IP controls, and shared run history.

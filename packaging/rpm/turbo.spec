@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           turbo
-Version:        1.2.1
+Version:        1.2.2
 Release:        1%{?dist}
 Summary:        Modern Ryoku-styled network speedtest desktop app, terminal TUI & CLI
 
@@ -70,6 +70,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor >/dev/null 2>&1 || true
 %{_datadir}/icons/hicolor/scalable/apps/turbo.svg
 
 %changelog
+* Wed Dec 09 2026 aliheidari3650-arch <340947497+aliheidari3650-arch@users.noreply.github.com> - 1.2.2-1
+- Fix SIGWINCH self-deadlock during rapid window drag-resizing and center large TUI frames
+
 * Tue Dec 08 2026 aliheidari3650-arch <340947497+aliheidari3650-arch@users.noreply.github.com> - 1.2.1-1
 - Make TUI and GTK 4 GUI adapt fluidly to window resizing
 

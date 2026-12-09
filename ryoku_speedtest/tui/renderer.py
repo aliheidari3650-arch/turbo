@@ -287,7 +287,7 @@ def render_dashboard(
                 f"{t.c(t.muted)}{peak_all:.0f}M{RESET}"
             )
             lines.append(_section_rule("LIVE", w, t, wave_legend))
-            chart_h = max(3, min(12, avail_chart - 1))
+            chart_h = max(3, min(16, avail_chart - 1))
             lines.extend(
                 render_braille_chart(
                     result.download_series,
@@ -354,7 +354,7 @@ def render_dashboard(
         lines = lines[: max(1, rows - 1)] + [lines[-1]]
     bounded = [truncate_visible(ln, w) for ln in lines[:rows]]
 
-    top_pad_n = max(0, min(2, (rows - len(bounded)) // 2))
+    top_pad_n = max(0, (rows - len(bounded)) // 2)
     top_pad = "\n" * top_pad_n
     padded_frame = "\n".join(side_pad + ln + "\x1b[K" for ln in bounded)
     prefix = "\x1b[?2026h\x1b[2J\x1b[H" if clear_screen else "\x1b[?2026h\x1b[H"

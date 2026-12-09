@@ -1,4 +1,4 @@
-"""Interactive raw-mode TUI controller with live resize polling and keyboard hotkeys."""
+"""Interactive raw-mode TUI controller with lock-free SIGWINCH resize and keyboard hotkeys."""
 
 from __future__ import annotations
 
@@ -56,10 +56,18 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
     cancel_run = threading.Event()
     worker_thread: threading.Thread | None = None
 
+    # Lock-free self-pipe wakeup: SIGWINCH must never acquire threading locks.
+    winch_r, winch_w = os.pipe()
+    os.set_blocking(winch_r, False)
+    os.set_blocking(winch_w, False)
+    resize_flag = [False]
+
     def on_sigwinch(_signum, _frame) -> None:
-        with state_lock:
-            state["dirty"] = True
-            state["resized"] = True
+        resize_flag[0] = True
+        try:
+            os.write(winch_w, b"w")
+        except OSError:
+            pass
 
     old_winch = signal.signal(signal.SIGWINCH, on_sigwinch)
 
@@ -129,40 +137,67 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
 
         while not quit_event.is_set():
             cur_size = _get_term_size()
+            got_winch = resize_flag[0]
+            if got_winch or cur_size != last_size:
+                resize_flag[0] = False
+                last_size = cur_size
+                size_changed = True
+            else:
+                size_changed = False
+
+            snap = None
             with state_lock:
-                if cur_size != last_size:
+                if size_changed:
                     state["dirty"] = True
                     state["resized"] = True
-                    last_size = cur_size
-                should_draw = state["dirty"]
-                if should_draw:
-                    frame = render_dashboard(
-                        result=state["result"],
-                        config=config,
-                        phase=state["phase"],
-                        cols=cur_size[0],
-                        rows=cur_size[1],
-                        history=state["history"],
-                        deltas=state["deltas"],
-                        show_history_modal=state["show_history"],
-                        toast_msg=state["toast"],
-                        error_msg=state["error"],
-                        clear_screen=state["resized"],
+                if state["dirty"]:
+                    snap = (
+                        state["result"],
+                        state["phase"],
+                        state["history"],
+                        state["deltas"],
+                        state["show_history"],
+                        state["toast"],
+                        state["error"],
+                        state["resized"],
                     )
                     state["dirty"] = False
                     state["resized"] = False
-                else:
-                    frame = ""
 
-            if frame:
+            if snap is not None:
+                res, phase, hist, deltas, show_hist, toast, err, clr = snap
+                frame = render_dashboard(
+                    result=res,
+                    config=config,
+                    phase=phase,
+                    cols=cur_size[0],
+                    rows=cur_size[1],
+                    history=hist,
+                    deltas=deltas,
+                    show_history_modal=show_hist,
+                    toast_msg=toast,
+                    error_msg=err,
+                    clear_screen=clr,
+                )
                 sys.stdout.write(frame)
                 sys.stdout.flush()
 
             try:
-                ready, _, _ = select.select([fd], [], [], 0.05)
+                ready, _, _ = select.select([fd, winch_r], [], [], 0.05)
             except InterruptedError:
                 continue
             if not ready:
+                continue
+
+            if winch_r in ready:
+                while True:
+                    try:
+                        if not os.read(winch_r, 4096):
+                            break
+                    except (BlockingIOError, InterruptedError, OSError):
+                        break
+
+            if fd not in ready:
                 continue
 
             try:
@@ -226,6 +261,11 @@ def run_tui(provider_factory: Callable[[TestConfig], object], config: TestConfig
             worker_thread.join(timeout=1.0)
         termios.tcsetattr(fd, termios.TCSADRAIN, old_tty)
         signal.signal(signal.SIGWINCH, old_winch)
+        for pfd in (winch_r, winch_w):
+            try:
+                os.close(pfd)
+            except OSError:
+                pass
         sys.stdout.write("\x1b[?25h\x1b[?1049l")
         sys.stdout.flush()
 
